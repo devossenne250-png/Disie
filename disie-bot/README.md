@@ -22,6 +22,28 @@ traps, tamper callbacks) is stripped in every pipeline.
 **Big files**: inputs up to **25 MB** (Discord's ceiling). Larger-than-one-file
 outputs are split into `deobfuscated.part1.lua`, `part2`, … automatically.
 
+## Single-file hosting (`bot.js` / `bot.py`)
+
+For "paste a file into a host" platforms:
+
+- **`bot.js`** — one self-contained Node file. Only dependency: `discord.js`
+  (`npm i discord.js`, or most hosts install it for you). Contains the inlined
+  parser/beautifier engine: obfuscator detection, beautify + constant folding,
+  anti-tamper trap stripping, string dumping, JSON-file credits/premium/vouches,
+  slash + prefix commands, optional status endpoint on `$PORT`, and a CLI mode
+  (`node bot.js script.lua -o out.lua`).
+  - **Auto-upgrade**: if the file sits inside this repository next to `src/`,
+    it automatically loads the **full engine** (Prometheus devirtualizer +
+    VM-assisted constant decoding) — no code changes needed.
+  - Config via env/`.env`: `TOKEN`, `ADMIN_IDS`, `GUILD_ID`, `PORT`,
+    `COOLDOWN_MS`.
+- **`bot.py`** — the same UX for Python-only hosts (`pip install -U discord.py`).
+  Engine scope is detection + string dump + text-level cleanup (Luraph pragmas,
+  bare trap loops); it says so honestly in every reply. Config: `DISIE_TOKEN`
+  (or `TOKEN`) + `DISIE_ADMINS`.
+
+Rebuild `bot.js` after engine changes with `node tools/build-standalone.js`.
+
 ## Architecture
 
 ```
