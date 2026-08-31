@@ -105,3 +105,30 @@ since it exists inside the uploaded archive in git history.
 
 `http://localhost:3000` (or the exposed preview port) shows queue depth, job
 history with per-job timing/size/family, and uptime. JSON at `/api/status`.
+
+## Deploying somewhere with internet
+
+The dev sandbox this was built in has an egress allowlist (npm/GitHub only), so
+the Discord gateway can't be reached from there — the bot boots, attempts
+login, reports the network error on the dashboard and stays alive. Anywhere
+with normal outbound access it connects for real:
+
+1. Node 22+ (`node --version` — `node:sqlite` needs 22.5+)
+2. Get the code, then `cd disie-bot && npm install`
+3. `cp .env.example .env` and fill in:
+   - `TOKEN` — Discord Developer Portal → your app → Bot → Reset Token
+   - `ADMIN_IDS` — your Discord user id
+   - **Enable `MESSAGE CONTENT INTENT`** under Bot → Privileged Gateway Intents
+     (the bot reads attachments/codeblocks from messages; without it, login is
+     refused with `Used disallowed intents`)
+4. `npm start` (or `node src/index.js`)
+5. Invite the bot: Developer Portal → OAuth2 → URL generator → scopes
+   `bot` + `applications.commands`; permissions: Send Messages, Attach Files,
+   Embed Links, Read Message History
+
+Slash commands register globally (can take a few minutes to show up). For
+instant registration while testing, set `GUILD_ID` in `.env` to your server id.
+
+Kept-alive options: any $5 VPS with `systemd`/`pm2`, or free-tier container
+hosts (Railway, Fly.io, Replit, ...) — it's a single Node process; the
+dashboard port is optional.
