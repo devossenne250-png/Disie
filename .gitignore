@@ -1,0 +1,11 @@
+# runtime artifacts
+reference/ib2bot-main/pub_bot.db
+*.db
+node_modules/
+cache/
+data/
+.env
+
+# misc
+reference/ib2bot-main/ib2deobf/runtimes/NewBot.lnk
+__pycache__/
